@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Cumpleaños Mi Amor 💖</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #2d3748;
+        }
+
+        /* Contenedor Principal estilo Glassmorphism */
+        .container {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            width: 100%;
+            max-width: 850px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .step {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* LAYOUT ESPECÍFICO PARA EL LOGIN */
+        .login-grid {
+            display: flex;
+            flex-direction: row;
+            min-height: 480px;
+        }
+
+        .login-form-side {
+            flex: 1;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .login-photo-side {
+            flex: 1;
+            background: #f0f0f0;
+            position: relative;
+            min-height: 250px;
+        }
+
+        .login-photo-side img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* DISEÑO DE PANTALLAS DE PISTAS Y CONTENIDO */
+        .content-padding {
+            padding: 35px 25px;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            background: linear-gradient(45deg, #ff758c, #ff7eb3);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 10px rgba(255, 117, 140, 0.3);
+        }
+
+        .icon-header {
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #880e4f;
+            font-size: 24px;
+            margin-bottom: 14px;
+            font-weight: 700;
+        }
+
+        p {
+            color: #4a5568;
+            line-height: 1.6;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        /* ESTILO INTERFAZ DE JUEGO */
+        .game-banner {
+            background: linear-gradient(135deg, #2b1055 0%, #7597de 100%);
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 16px;
+            margin: 20px 0;
+            box-shadow: 0 8px 20px rgba(43, 16, 85, 0.25);
+            border: 2px solid #fbc2eb;
+            animation: pulseBanner 2s infinite alternate;
+        }
+
+        .game-banner h3 {
+            font-size: 18px;
+            color: #ffe5ec;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .game-banner p {
+            color: #ffffff;
+            font-size: 15px;
+            margin-bottom: 0;
+            font-weight: 600;
+        }
+
+        @keyframes pulseBanner {
+            from { box-shadow: 0 8px 20px rgba(43, 16, 85, 0.25); }
+            to { box-shadow: 0 12px 28px rgba(255, 117, 140, 0.5); }
+        }
+
+        .riddle-box {
+            background: rgba(255, 235, 238, 0.7);
+            border-left: 4px solid #ff758c;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-style: italic;
+            color: #880e4f;
+            text-align: left;
+        }
+
+        /* CAJA PARA PISTAS EXTRA */
+        .hint-container {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #f8bbd0;
+        }
+
+        .btn-hint-toggle {
+            background: transparent;
+            color: #d81b60;
+            border: 1px solid #d81b60;
+            box-shadow: none;
+            padding: 8px 16px;
+            font-size: 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            width: auto;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .btn-hint-toggle:hover {
+            background: #fff0f5;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .hint-box-hidden {
+            display: none;
+            margin-top: 12px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .hint-result {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #d81b60;
+            display: none;
+            background: #fff0f5;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        /* Marcos de Fotos */
+        .photo-container {
+            width: 100%;
+            max-height: 300px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 15px 0 20px 0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border: 3px solid white;
+        }
+
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Formulario e Inputs */
+        .input-group {
+            margin-bottom: 14px;
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            outline: none;
+            font-size: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Ajuste de padding para el campo con botón de ver contraseña */
+        .password-wrapper input {
+            padding-right: 45px;
+        }
+
+        .toggle-password-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 5px;
+            color: #718096;
+            line-height: 1;
+        }
+
+        input:focus {
+            border-color: #ff758c;
+            box-shadow: 0 0 0 3px rgba(255, 117, 140, 0.2);
+        }
+
+        button.btn-main {
+            width: 100%;
+            background: linear-gradient(45deg, #ff758c, #ff7eb3);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(255, 117, 140, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 5px;
+        }
+
+        button.btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px rgba(255, 117, 140, 0.4);
+        }
+
+        .error-msg {
+            color: #e53e3e;
+            font-size: 13px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        /* ESTILOS DE BOTONES DE GOOGLE FOTOS */
+        .memory-link {
+            display: block;
+            background: #fff;
+            color: #d81b60;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #f8bbd0;
+            transition: all 0.3s ease;
+        }
+
+        /* CARRUSEL AUTOMÁTICO */
+        .carousel-container {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 15px 0;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            border-radius: 16px;
+        }
+
+        .carousel-container::-webkit-scrollbar {
+            height: 6px;
+        }
+        .carousel-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 117, 140, 0.4);
+            border-radius: 10px;
+        }
+
+        .carousel-item {
+            flex: 0 0 100%;
+            scroll-snap-align: center;
+            border-radius: 16px;
+            overflow: hidden;
+            height: 420px;
+            background: rgba(255, 240, 243, 0.8);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        @media (max-width: 650px) {
+            .login-grid {
+                flex-direction: column-reverse;
+            }
+            .login-photo-side {
+                height: 200px;
+            }
+            .login-form-side {
+                padding: 25px 20px;
+            }
+            .carousel-item {
+                height: 320px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="step-0" class="step active">
+        <div class="login-grid">
+            <div class="login-form-side">
+                <div class="icon-header">🔐✨</div>
+                <h2>Acceso Especial</h2>
+                <p>Ingresa tu contraseña para acceder a tu regalo interactivo de cumpleaños.</p>
+                
+                <div class="input-group password-wrapper">
+                    <input type="password" id="pass" placeholder="Clave Secreta (Ej: cumple34)">
+                    <button type="button" class="toggle-password-btn" onclick="togglePassword()" title="Mostrar/Ocultar contraseña">👁️</button>
+                </div>
+                
+                <button class="btn-main" onclick="login()">Ingresar</button>
+                <div id="error-login" class="error-msg">Clave incorrecta. ¡Inténtalo de nuevo!</div>
+            </div>
+            <div class="login-photo-side">
+                <img src="fotos/foto-login.jpg" alt="Foto Portada">
+            </div>
+        </div>
+    </div>
+
+    <div id="step-1" class="step">
+        <div class="content-padding">
+            <span class="badge">Bienvenida</span>
+            <div class="photo-container">
+                <img src="fotos/foto-intro.jpg" alt="Foto Cumpleañera">
+            </div>
+            <h2>¡Feliz Cumpleaños, Mi Amor! 🎉💖</h2>
+            <p>Te amo demasiado. Quiero que sepas que eres el amor de mi vida y este día es sumamente especial porque nació la persona que me hace feliz todos los días.</p>
+            <p>Quiero tenerte siempre a mi lado, eres todo para mí y mi deseo es festejar contigo cada uno de los cumpleaños que faltan hasta la eternidad.</p>
+
+            <a href="https://photos.app.goo.gl/v8CZ7GUrzeaAoc8U7" target="_blank" class="memory-link">
+                📸 Ver nuestro recuerdos cumpleañeros ✨
+            </a>
+
+            <div class="game-banner">
+                <h3>🎮 ¡Jugadora 1 Lista!</h3>
+                <p>Vamos a iniciar el juego de encontrar los tesoros escondidos... 🗺️💎</p>
+            </div>
+            
+            <button class="btn-main" onclick="nextStep(2)">Iniciar Misión ➔</button>
+        </div>
+    </div>
+
+    <div id="step-2" class="step">
+        <div class="content-padding">
+            <span class="badge">Pista 1 de 2</span>
+            <div class="icon-header">🧭❄️</div>
+            <h2>Primer Acertijo</h2>
+            
+            <div class="riddle-box">
+                "Dicen las historias del lejano frío que existen seres que cruzan tempestades para elegirse una sola vez y no soltarse jamás. Busca en el lugar donde el tiempo se detiene y nos refugiamos juntos a descansar..."
+            </div>
+
+            <p>Cuando lo encuentres, descubre qué criaturas son y escribe su nombre aquí:</p>
+            
+            <div class="input-group">
+                <input type="text" id="answer-1" placeholder="Escribe la palabra aquí...">
+            </div>
+            <button class="btn-main" onclick="checkRiddle1()">Verificar Respuesta ➔</button>
+            <div id="error-riddle-1" class="error-msg">Respuesta incorrecta. ¡Busca bien el muñequito e inténtalo de nuevo!</div>
+
+            <div class="hint-container">
+                <button class="btn-hint-toggle" onclick="toggleHintBox('hint-box-1')">💡 ¿Necesitas una pista extra?</button>
+                <div id="hint-box-1" class="hint-box-hidden">
+                    <p style="font-size: 13px; margin-bottom: 8px;">Ingresa el código para revelar la pista:</p>
+                    <div class="input-group">
+                        <input type="text" id="code-hint-1" placeholder="Código de la pista">
+                    </div>
+                    <button class="btn-main" style="padding: 8px; font-size: 14px;" onclick="unlockHint1()">Desbloquear Pista</button>
+                    <div id="hint-text-1" class="hint-result">💡 Pista: regalo de san valentin</div>
+                    <div id="error-hint-1" class="error-msg">Código de pista incorrecto.</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="step-2-reveal" class="step">
+        <div class="content-padding">
+            <span class="badge">¡Lo Encontraste! 🐧🐧</span>
+            <div class="photo-container">
+                <img src="fotos/foto-pinguinos.jpg" alt="Pingüinos">
+            </div>
+            <h2>Nuestra Pareja de Pingüinos</h2>
+            <p>Los pingüinos eligen a una sola pareja para toda la vida y nunca se separan. Son dos: uno es para que se quede contigo y el otro conmigo, como un símbolo de nuestro amor incondicional.</p>
+            
+            <div style="background: rgba(255, 235, 238, 0.5); padding: 15px; border-radius: 15px; margin: 15px 0;">
+                <p style="font-weight: bold; color: #880e4f; margin-bottom: 10px; font-size: 14px;">🔓 ¡Nuevos recuerdos desbloqueados!</p>
+                <a href="https://photos.app.goo.gl/QAHTdtXPAP4H5Rcx5" target="_blank" class="memory-link">
+                    ⏳ Recordando hace 7 años 💖
+                </a>
+            </div>
+
+            <button class="btn-main" onclick="nextStep(3)">Siguiente Acertijo ➔</button>
+        </div>
+    </div>
+
+    <div id="step-3" class="step">
+        <div class="content-padding">
+            <span class="badge">Pista Final</span>
+            <div class="icon-header">✨🕊️</div>
+            <h2>El Último Acertijo</h2>
+
+            <div class="riddle-box">
+                "Hay abrazos que no se ven, pero se sienten en el alma; miradas de amor que nos cuidan desde lo alto. Busca en el rincón donde guardamos lo que no tiene precio, porque allí te espera un guiño del corazón que abraza tu historia..."
+            </div>
+
+            <p>Cuando encuentres la figurita que está escondida ahí, escribe aquí a quién te recuerda o quién es:</p>
+            
+            <div class="input-group">
+                <input type="text" id="answer-2" placeholder="Escribe la respuesta aquí...">
+            </div>
+            <button class="btn-main" onclick="checkRiddle2()">Verificar Respuesta ➔</button>
+            <div id="error-riddle-2" class="error-msg">Respuesta incorrecta. Pista: Escribe 'papá'.</div>
+
+            <div class="hint-container">
+                <button class="btn-hint-toggle" onclick="toggleHintBox('hint-box-2')">💡 ¿Necesitas una pista extra?</button>
+                <div id="hint-box-2" class="hint-box-hidden">
+                    <p style="font-size: 13px; margin-bottom: 8px;">Ingresa el código para revelar la pista:</p>
+                    <div class="input-group">
+                        <input type="text" id="code-hint-2" placeholder="Código de la pista">
+                    </div>
+                    <button class="btn-main" style="padding: 8px; font-size: 14px;" onclick="unlockHint2()">Desbloquear Pista</button>
+                    <div id="hint-text-2" class="hint-result">💡 Pista: foto familia</div>
+                    <div id="error-hint-2" class="error-msg">Código de pista incorrecto.</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="step-3-reveal" class="step">
+        <div class="content-padding">
+            <span class="badge">Un Recuerdo del Corazón ❤️</span>
+            <div class="photo-container">
+                <img src="fotos/foto-papa.jpg" alt="Foto con su papá">
+            </div>
+            <h2>Siempre a tu lado</h2>
+            <p>Sé cuánto extrañas a tu papá y lo presente que sigue en tu día a día. Cuando vi esta figurita del papá de Peppa Pig, no pude evitar recordar cómo siempre dices con una sonrisa que se parece mucho a él.</p>
+            <p>Quería que hoy sintieras un pedacito de ese abrazo tan especial y supieras que él, desde donde está, sigue enormemente orgulloso de la mujer maravillosa e increíble que eres.</p>
+
+            <div style="background: rgba(255, 235, 238, 0.5); padding: 15px; border-radius: 15px; margin: 15px 0;">
+                <p style="font-weight: bold; color: #880e4f; margin-bottom: 10px; font-size: 14px;">🔓 Recuerdo especial desbloqueado:</p>
+                <a href="https://photos.app.goo.gl/tMYuRd6tZY2LyJTGA" target="_blank" class="memory-link">
+                    ⏳ Recordando hace 9 años 💖
+                </a>
+            </div>
+
+            <button class="btn-main" onclick="nextStep('final')">Ver la Sorpresa Final ➔</button>
+        </div>
+    </div>
+
+    <div id="step-final" class="step">
+        <div class="content-padding">
+            <span class="badge">¡Feliz Cumpleaños! 🎉</span>
+            <h2>Nuestra Historia en Fotos</h2>
+            <p>Gracias por cada momento, cada risa y por ser mi compañera de vida.</p>
+
+            <div class="carousel-container" id="carousel">
+                <div class="carousel-item"><img src="fotos/foto-login.jpg" alt="Portada"></div>
+                <div class="carousel-item"><img src="fotos/foto-intro.jpg" alt="Intro"></div>
+                <div class="carousel-item"><img src="fotos/foto-pinguinos.jpg" alt="Pingüinos"></div>
+                <div class="carousel-item"><img src="fotos/foto-papa.jpg" alt="Papá"></div>
+                <div class="carousel-item"><img src="fotos/carrusel1.jpg" alt="Foto 1"></div>
+                <div class="carousel-item"><img src="fotos/carrusel2.jpg" alt="Foto 2"></div>
+                <div class="carousel-item"><img src="fotos/carrusel3.jpg" alt="Foto 3"></div>
+                <div class="carousel-item"><img src="fotos/carrusel4.jpg" alt="Foto 4"></div>
+                <div class="carousel-item"><img src="fotos/carrusel5.jpg" alt="Foto 5"></div>
+                <div class="carousel-item"><img src="fotos/carrusel6.jpg" alt="Foto 6"></div>
+                <div class="carousel-item"><img src="fotos/carrusel7.jpg" alt="Foto 7"></div>
+                <div class="carousel-item"><img src="fotos/carrusel8.jpg" alt="Foto 8"></div>
+                <div class="carousel-item"><img src="fotos/carrusel9.jpg" alt="Foto 9"></div>
+            </div>
+
+            <div style="background: rgba(255, 255, 255, 0.7); padding: 15px; border-radius: 15px; margin: 20px 0; border: 1px dashed #ff758c;">
+                <p style="font-weight: bold; color: #880e4f; margin-bottom: 10px; font-size: 13px;">✨ Colección completa de nuestros momentos:</p>
+                <a href="https://photos.app.goo.gl/wu8sLBdRnDcmERoZ6" target="_blank" class="memory-link">📸 Recuerdo de Cumpleaños</a>
+                <a href="https://photos.app.goo.gl/QAHTdtXPAP4H5Rcx5" target="_blank" class="memory-link">⏳ Hace 7 años</a>
+                <a href="https://photos.app.goo.gl/55ScNqAUVPZZskTR8" target="_blank" class="memory-link">⏳ Hace 8 años</a>
+                <a href="https://photos.app.goo.gl/tMYuRd6tZY2LyJTGA" target="_blank" class="memory-link">⏳ Hace 9 años</a>
+            </div>
+
+            <h3 style="color: #ff758c; margin-top: 10px;">¡Te amo con todo mi corazón! ❤️</h3>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let carouselInterval = null;
+
+    function lanzarConfeti() {
+        confetti({
+            particleCount: 120,
+            spread: 80,
+            origin: { y: 0.6 }
+        });
+    }
+
+    /* FUNCIÓN PARA MOSTRAR / OCULTAR CONTRASEÑA */
+    function togglePassword() {
+        const passInput = document.getElementById('pass');
+        if (passInput.type === "password") {
+            passInput.type = "text";
+        } else {
+            passInput.type = "password";
+        }
+    }
+
+    function login() {
+        const pass = document.getElementById('pass').value.toLowerCase().trim();
+        if (pass === "tengo el mejor esposo del mundo" || pass === "mona" || pass === "cumple34" || pass === "1234" || pass === "teamo") {
+            document.getElementById('error-login').style.display = "none";
+            lanzarConfeti();
+            nextStep(1);
+        } else {
+            document.getElementById('error-login').style.display = "block";
+        }
+    }
+
+    function checkRiddle1() {
+        const val = document.getElementById('answer-1').value.toLowerCase().trim();
+        if (val.includes("pinguino") || val.includes("pinguinos") || val.includes("pingüino") || val.includes("pingüinos")) {
+            document.getElementById('error-riddle-1').style.display = "none";
+            lanzarConfeti();
+            nextStep('2-reveal');
+        } else {
+            document.getElementById('error-riddle-1').style.display = "block";
+        }
+    }
+
+    function checkRiddle2() {
+        const val = document.getElementById('answer-2').value.toLowerCase().trim();
+        if (val.includes("papa") || val.includes("papá") || val.includes("peppa")) {
+            document.getElementById('error-riddle-2').style.display = "none";
+            lanzarConfeti();
+            nextStep('3-reveal');
+        } else {
+            document.getElementById('error-riddle-2').style.display = "block";
+        }
+    }
+
+    /* FUNCIONES PARA MOSTRAR/OCULTAR CAJAS DE PISTAS EXTRA */
+    function toggleHintBox(boxId) {
+        const box = document.getElementById(boxId);
+        if (box.style.display === "block") {
+            box.style.display = "none";
+        } else {
+            box.style.display = "block";
+        }
+    }
+
+    function unlockHint1() {
+        const code = document.getElementById('code-hint-1').value.toLowerCase().trim();
+        if (code === "mono te amo" || code === "mono") {
+            document.getElementById('error-hint-1').style.display = "none";
+            document.getElementById('hint-text-1').style.display = "block";
+        } else {
+            document.getElementById('error-hint-1').style.display = "block";
+            document.getElementById('hint-text-1').style.display = "none";
+        }
+    }
+
+    function unlockHint2() {
+        const code = document.getElementById('code-hint-2').value.toLowerCase().trim();
+        if (code === "maria" || code === "maría") {
+            document.getElementById('error-hint-2').style.display = "none";
+            document.getElementById('hint-text-2').style.display = "block";
+        } else {
+            document.getElementById('error-hint-2').style.display = "block";
+            document.getElementById('hint-text-2').style.display = "none";
+        }
+    }
+
+    function startAutoCarousel() {
+        const carousel = document.getElementById('carousel');
+        if (!carousel || carouselInterval) return;
+
+        let currentIndex = 0;
+        const totalItems = carousel.children.length;
+
+        carouselInterval = setInterval(() => {
+            currentIndex = (currentIndex + 1) % totalItems;
+            const itemWidth = carousel.children[0].offsetWidth + 15;
+            carousel.scrollTo({
+                left: currentIndex * itemWidth,
+                behavior: 'smooth'
+            });
+        }, 3000);
+    }
+
+    function nextStep(stepId) {
+        document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+        document.getElementById('step-' + stepId).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (stepId === 'final') {
+            startAutoCarousel();
+            lanzarConfeti();
+        }
+    }
+</script>
+
+</body>
+</html>
